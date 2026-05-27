@@ -688,14 +688,27 @@
         </div>
         <div class="bg-white rounded-2xl p-5 mb-6">
           <h3 class="text-base font-semibold text-navy-500 mb-3">⚡ Flashcard Practice</h3>
-          <p class="text-xs text-gray-400 mb-4">Type each word correctly. Press Enter to submit.</p>
           <div id="flashcard-area">
             <div class="text-center mb-4">
-              <div id="fc-word" class="text-3xl font-bold text-navy-500 py-8 bg-sky-50 rounded-2xl mb-4 transition-all duration-300">${set.words[0]}</div>
-              <div class="text-xs text-gray-400 mb-2">Now hide the word and type it from memory:</div>
-              <div class="flex gap-2 max-w-md mx-auto">
-                <input id="fc-input" type="text" class="flex-1 rounded-xl border border-surface-300 px-4 py-3 text-base flashcard-input" placeholder="Type the word..." autocomplete="off" autocapitalize="off" />
-                <button id="fc-submit" class="bg-sky-400 hover:bg-sky-500 text-white font-semibold rounded-xl px-5 py-3 text-sm transition">Check</button>
+              <!-- Stage 1: Study the word -->
+              <div id="fc-word" class="text-3xl font-bold text-navy-500 py-8 bg-sky-50 rounded-2xl mb-3 transition-all duration-300">${set.words[0]}</div>
+              <!-- Stage 2: Hidden placeholder (initially hidden) -->
+              <div id="fc-placeholder" class="hidden text-center py-8 bg-surface-100 rounded-2xl mb-3">
+                <div class="text-5xl mb-2">❓</div>
+                <div class="text-sm font-medium text-gray-500">What was the word?</div>
+              </div>
+              <div id="fc-instruction" class="text-xs text-gray-500 mb-3">Study this word carefully, then click the button when you're ready.</div>
+              <!-- Stage 1 buttons: Hear + Hide -->
+              <div id="fc-stage1-btns" class="flex gap-2 justify-center mb-3">
+                <button id="fc-hear-btn" class="bg-amber-400 hover:bg-amber-500 text-white font-semibold rounded-xl px-5 py-2.5 text-sm transition flex items-center gap-2">🔊 Hear Word</button>
+                <button id="fc-hide-btn" class="bg-navy-500 hover:bg-navy-600 text-white font-semibold rounded-xl px-5 py-2.5 text-sm transition">✅ I've got it — Hide & Test Me!</button>
+              </div>
+              <!-- Stage 2 input row (hidden initially) -->
+              <div id="fc-input-row" class="hidden max-w-md mx-auto">
+                <div class="flex gap-2">
+                  <input id="fc-input" type="text" class="flex-1 rounded-xl border border-surface-300 px-4 py-3 text-base flashcard-input" placeholder="Type the word..." autocomplete="off" autocapitalize="off" />
+                  <button id="fc-submit" class="bg-sky-400 hover:bg-sky-500 text-white font-semibold rounded-xl px-5 py-3 text-sm transition">Check</button>
+                </div>
               </div>
               <div id="fc-feedback" class="mt-3 text-sm font-medium"></div>
               <div class="mt-3 text-xs text-gray-400">Word <span id="fc-current">1</span> of ${set.words.length}</div>
@@ -719,55 +732,97 @@
         });
       });
 
-      // Flashcard logic
+      // Flashcard logic — 2-stage flow
       let fcIdx = 0;
       let fcScore = 0;
       let fcStartTime = Date.now();
       const fcWordEl = container.querySelector('#fc-word');
+      const fcPlaceholder = container.querySelector('#fc-placeholder');
+      const fcInstruction = container.querySelector('#fc-instruction');
+      const fcStage1Btns = container.querySelector('#fc-stage1-btns');
+      const fcHearBtn = container.querySelector('#fc-hear-btn');
+      const fcHideBtn = container.querySelector('#fc-hide-btn');
+      const fcInputRow = container.querySelector('#fc-input-row');
       const fcInput = container.querySelector('#fc-input');
       const fcSubmit = container.querySelector('#fc-submit');
       const fcFeedback = container.querySelector('#fc-feedback');
       const fcCurrent = container.querySelector('#fc-current');
       const fcProg = container.querySelector('#fc-progress');
 
-      // Show word for 3 seconds then hide
-      let hideTimeout;
+      // Stage 1: Show the word for studying
       function showFlashcardWord() {
+        // Show the word card, hide placeholder
         fcWordEl.textContent = set.words[fcIdx];
-        fcWordEl.classList.remove('bg-success-100', 'bg-danger-100', 'shake');
-        fcWordEl.classList.add('bg-sky-50');
+        fcWordEl.className = 'text-3xl font-bold text-navy-500 py-8 bg-sky-50 rounded-2xl mb-3 transition-all duration-300';
+        fcWordEl.classList.remove('hidden');
+        fcPlaceholder.classList.add('hidden');
+
+        // Show stage 1 buttons (Hear + Hide), hide input row
+        fcStage1Btns.classList.remove('hidden');
+        fcInputRow.classList.add('hidden');
+
+        // Set instruction
+        fcInstruction.textContent = 'Study this word carefully, then click the button when you\'re ready.';
+
+        // Clear feedback
         fcFeedback.textContent = '';
-        fcInput.value = '';
-        fcInput.focus();
+
+        // Update counter & progress
         fcCurrent.textContent = fcIdx + 1;
         fcProg.style.width = ((fcIdx + 1) / set.words.length * 100) + '%';
-        clearTimeout(hideTimeout);
-        hideTimeout = setTimeout(() => {
-          fcWordEl.textContent = '🤔 Type it!';
-          fcWordEl.classList.remove('bg-sky-50');
-          fcWordEl.classList.add('bg-surface-100');
-        }, 3000);
       }
 
+      // Hear Word button
+      fcHearBtn.addEventListener('click', () => {
+        speakWord(set.words[fcIdx]);
+      });
+
+      // Hide & Test Me button — transition to Stage 2
+      fcHideBtn.addEventListener('click', () => {
+        // Hide the word card, show placeholder
+        fcWordEl.classList.add('hidden');
+        fcPlaceholder.classList.remove('hidden');
+
+        // Hide stage 1 buttons, show input row
+        fcStage1Btns.classList.add('hidden');
+        fcInputRow.classList.remove('hidden');
+
+        // Update instruction
+        fcInstruction.textContent = 'Type the word from memory and press Enter or click Check.';
+
+        // Focus input
+        fcInput.value = '';
+        fcInput.focus();
+      });
+
+      // Check answer
       function checkFlashcard() {
-        clearTimeout(hideTimeout);
         const answer = fcInput.value.trim().toLowerCase();
         const correct = set.words[fcIdx].toLowerCase();
+        if (!answer) return;
+
+        // Hide placeholder, show word card with result
+        fcPlaceholder.classList.add('hidden');
+        fcWordEl.classList.remove('hidden');
+        fcInputRow.classList.add('hidden');
+        fcStage1Btns.classList.add('hidden');
+
         if (answer === correct) {
           fcScore++;
           fcWordEl.textContent = '✅ ' + set.words[fcIdx];
-          fcWordEl.classList.remove('bg-sky-50', 'bg-surface-100');
-          fcWordEl.classList.add('bg-success-100');
+          fcWordEl.className = 'text-3xl font-bold text-navy-500 py-8 bg-success-100 rounded-2xl mb-3 transition-all duration-300';
           fcFeedback.innerHTML = '<span class="text-green-600">Correct!</span>';
+          fcInstruction.textContent = '';
         } else {
           fcWordEl.textContent = '❌ ' + set.words[fcIdx];
-          fcWordEl.classList.remove('bg-sky-50', 'bg-surface-100');
-          fcWordEl.classList.add('bg-danger-100', 'shake');
+          fcWordEl.className = 'text-3xl font-bold text-navy-500 py-8 bg-danger-100 rounded-2xl mb-3 transition-all duration-300 shake';
           fcFeedback.innerHTML = `<span class="text-red-600">Correct spelling: <strong>${set.words[fcIdx]}</strong></span>`;
+          fcInstruction.textContent = '';
         }
+
         fcIdx++;
         if (fcIdx < set.words.length) {
-          setTimeout(showFlashcardWord, answer === correct ? 1000 : 2000);
+          setTimeout(showFlashcardWord, answer === correct ? 1200 : 2000);
         } else {
           const elapsed = Math.round((Date.now() - fcStartTime) / 1000);
           setTimeout(() => {
@@ -789,6 +844,8 @@
 
       if (fcSubmit) fcSubmit.addEventListener('click', checkFlashcard);
       if (fcInput) fcInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkFlashcard(); });
+
+      // Initialize first word display
       showFlashcardWord();
 
       // Mark complete
