@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>3-Month Spelling Program</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              navy: { 500: '#1e3a5f', 600: '#162d4a', 700: '#0f2035', 800: '#0a1625' },
+              sky: { 400: '#4a9eca', 500: '#3a8eba', 300: '#6ab4d8', 200: '#9ad0e8', 100: '#d0ecf6', 50: '#eaf6fb' },
+              amber: { 400: '#f5a623', 500: '#e09520', 300: '#f7b84d', 200: '#fad08a', 100: '#fde9c4', 50: '#fff5e0' },
+              surface: { 50: '#f8fafc', 100: '#f1f5f9', 200: '#e8eef4', 300: '#dce4ec' },
+              success: { 100: '#dcfce7', 400: '#4ade80', 600: '#16a34a' },
+              danger: { 100: '#fee2e2', 400: '#f87171', 600: '#dc2626' },
+            },
+            fontFamily: { sans: ['Inter', 'sans-serif'] },
+            borderRadius: { '3xl': '1.25rem', '4xl': '1.5rem' },
+          },
+        },
+      };
+    </script>
+    <style>
+      :root {
+        --navy: #1e3a5f;
+        --sky: #4a9eca;
+        --amber: #f5a623;
+        --white: #ffffff;
+        --bg: #f0f4f8;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: 'Inter', sans-serif; background: var(--bg); color: #1e293b; overflow-x: hidden; }
+      .view { display: none; opacity: 0; transition: opacity 0.3s ease; }
+      .view.active { display: block; opacity: 1; }
+      .card-lift { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+      .card-lift:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(30, 58, 95, 0.1); }
+      .tier-foundation { background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #166534; }
+      .tier-intermediate { background: linear-gradient(135deg, #dbeafe, #bfdbfe); color: #1e40af; }
+      .tier-advanced { background: linear-gradient(135deg, #f3e8ff, #e9d5ff); color: #6b21a8; }
+      .progress-fill { transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+      @keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-8px)} 40%{transform:translateX(8px)} 60%{transform:translateX(-5px)} 80%{transform:translateX(5px)} }
+      .shake { animation: shake 0.5s ease-in-out; }
+      @keyframes confetti-fall { 0%{transform:translateY(-100vh) rotate(0deg);opacity:1} 100%{transform:translateY(100vh) rotate(720deg);opacity:0} }
+      .confetti-piece { position:fixed; width:10px; height:10px; top:-10px; z-index:9999; animation: confetti-fall 3s ease-in forwards; }
+      .flashcard-input:focus { outline: none; box-shadow: 0 0 0 3px rgba(74,158,202,0.3); }
+      .sidebar-link { transition: all 0.2s ease; }
+      .sidebar-link:hover, .sidebar-link.active { background: rgba(74,158,202,0.15); color: var(--sky); }
+      .sidebar-link.active { border-right: 3px solid var(--sky); }
+      .bottom-nav-item { transition: color 0.2s ease; }
+      .bottom-nav-item.active { color: var(--sky); }
+      .tab-btn-session { transition: all 0.2s ease; border-bottom: 3px solid transparent; }
+      .tab-btn-session.active { border-bottom-color: var(--sky); color: var(--navy); font-weight: 600; }
+      .heatmap-cell { transition: background-color 0.3s ease; }
+      .quiz-progress-bar { transition: width 0.4s ease; }
+      .modal-overlay { background: rgba(30,58,95,0.5); backdrop-filter: blur(4px); }
+      .word-card-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      @media (max-width: 640px) { .word-card-grid { grid-template-columns: 1fr; } }
+      .accordion-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+      .accordion-content.open { max-height: 2000px; }
+      @media print {
+        .no-print { display: none !important; }
+        body { background: white; }
+        .view { display: block !important; opacity: 1 !important; }
+      }
+    </style>
+</head>
+<body data-id="0" class="min-h-screen flex flex-col">
+    <app-icon data-id="1" hidden data-icon="book-open" data-palette="Blue"></app-icon>
+
+    <!-- SETUP MODAL -->
+    <div data-id="2" id="setup-modal" class="fixed inset-0 z-50 flex items-center justify-center modal-overlay hidden">
+      <div data-id="3" class="bg-white rounded-3xl shadow-2xl max-w-md w-full mx-4 p-8 text-center">
+        <div data-id="4" class="text-5xl mb-4">🎉</div>
+        <h2 data-id="5" class="text-2xl font-bold text-navy-500 mb-2">Welcome to your Spelling Adventure!</h2>
+        <p data-id="6" class="text-sm text-gray-500 mb-6">12 weeks of spelling mastery — let's get started!</p>
+        <div data-id="7" class="text-left space-y-4 mb-6">
+          <div data-id="8">
+            <label data-id="9" class="block text-sm font-medium text-navy-500 mb-1">What's your name?</label>
+            <input data-id="10" id="setup-name" type="text" placeholder="Learner" class="w-full rounded-xl border border-surface-300 px-4 py-3 text-base focus:border-sky-400 focus:ring-2 focus:ring-sky-100 transition" />
+          </div>
+          <div data-id="11">
+            <label data-id="12" class="block text-sm font-medium text-navy-500 mb-1">When does your program start?</label>
+            <input data-id="13" id="setup-date" type="date" class="w-full rounded-xl border border-surface-300 px-4 py-3 text-base focus:border-sky-400 focus:ring-2 focus:ring-sky-100 transition" />
+          </div>
+        </div>
+        <button data-id="14" id="setup-go" class="w-full bg-sky-400 hover:bg-sky-500 text-white font-semibold rounded-xl py-3 text-base transition">Let's go! 🚀</button>
+      </div>
+    </div>
+
+    <!-- TOP BAR -->
+    <header data-id="15" class="bg-navy-500 text-white no-print sticky top-0 z-40">
+      <div data-id="16" class="flex items-center justify-between px-4 md:px-6 py-3">
+        <div data-id="17" class="flex items-center gap-2">
+          <span data-id="18" class="text-xl font-bold">🔤</span>
+          <span data-id="19" class="font-bold text-lg hidden sm:inline">Spelling Pro</span>
+        </div>
+        <div data-id="20" class="text-xs sm:text-sm font-medium opacity-80" id="top-date"></div>
+        <div data-id="21" class="flex items-center gap-1.5 bg-navy-600 rounded-full px-3 py-1">
+          <span data-id="22">🔥</span>
+          <span data-id="23" id="top-streak" class="font-bold text-sm">0</span>
+        </div>
+      </div>
+    </header>
+
+    <div data-id="24" class="flex flex-1">
+      <!-- SIDEBAR (desktop) -->
+      <aside data-id="25" class="hidden md:flex flex-col w-56 bg-white border-r border-surface-200 no-print shrink-0">
+        <nav data-id="26" class="flex flex-col py-4 gap-1 px-2">
+          <button data-id="27" data-view="dashboard" class="sidebar-link active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-left">
+            <i data-id="28" data-lucide="layout-dashboard" class="w-5 h-5"></i> Dashboard
+          </button>
+          <button data-id="29" data-view="today" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-left">
+            <i data-id="30" data-lucide="book-open" class="w-5 h-5"></i> Today
+          </button>
+          <button data-id="31" data-view="wordlists" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-left">
+            <i data-id="32" data-lucide="list" class="w-5 h-5"></i> Word Lists
+          </button>
+          <button data-id="33" data-view="progress" class="sidebar-link flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-left">
+            <i data-id="34" data-lucide="bar-chart-3" class="w-5 h-5"></i> Progress
+          </button>
+        </nav>
+        <div data-id="35" class="mt-auto p-4">
+          <div data-id="36" class="bg-sky-50 rounded-2xl p-4 text-center">
+            <div data-id="37" class="text-3xl mb-1" id="sidebar-tier-emoji">🌱</div>
+            <div data-id="38" class="text-xs font-semibold text-navy-500" id="sidebar-tier-label">Foundation</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT -->
+      <main data-id="39" class="flex-1 pb-20 md:pb-6 overflow-y-auto">
+        <!-- DASHBOARD VIEW -->
+        <div data-id="40" id="view-dashboard" class="view active p-4 md:p-8 max-w-5xl mx-auto">
+          <div data-id="41" class="mb-6">
+            <h1 data-id="42" class="text-2xl md:text-3xl font-bold text-navy-500" id="greeting"></h1>
+            <p data-id="43" class="text-sm text-gray-500 mt-1" id="greeting-sub"></p>
+          </div>
+          <!-- Summary Cards -->
+          <div data-id="44" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mb-6">
+            <div data-id="45" class="bg-white rounded-2xl p-4 card-lift">
+              <div data-id="46" class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">Week</div>
+              <div data-id="47" class="text-2xl font-bold text-navy-500" id="dash-week">1</div>
+              <div data-id="48" class="text-xs text-gray-400">of 12</div>
+            </div>
+            <div data-id="49" class="bg-white rounded-2xl p-4 card-lift">
+              <div data-id="50" class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">Day</div>
+              <div data-id="51" class="text-2xl font-bold text-navy-500" id="dash-day">1</div>
+              <div data-id="52" class="text-xs text-gray-400">of 7</div>
+            </div>
+            <div data-id="53" class="bg-white rounded-2xl p-4 card-lift">
+              <div data-id="54" class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">Month</div>
+              <div data-id="55" class="text-2xl font-bold text-navy-500" id="dash-month">1</div>
+              <div data-id="56" class="text-xs text-gray-400" id="dash-month-label">Foundation</div>
+            </div>
+            <div data-id="57" class="bg-white rounded-2xl p-4 card-lift">
+              <div data-id="58" class="text-xs font-medium text-gray-400 uppercase tracking-wider mb-1">Streak</div>
+              <div data-id="59" class="text-2xl font-bold text-amber-400 flex items-center gap-1">🔥 <span data-id="60" id="dash-streak">0</span></div>
+              <div data-id="61" class="text-xs text-gray-400">days</div>
+            </div>
+          </div>
+          <!-- Tier Badge -->
+          <div data-id="62" class="mb-6">
+            <span data-id="63" id="dash-tier-badge" class="tier-foundation inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold">
+              <span data-id="64" id="dash-tier-emoji">🌱</span>
+              <span data-id="65" id="dash-tier-text">Foundation</span>
+            </span>
+          </div>
+          <!-- Today's Focus -->
+          <div data-id="66" class="mb-6">
+            <h2 data-id="67" class="text-lg font-semibold text-navy-500 mb-3">Today's Focus</h2>
+            <div data-id="68" class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="dash-focus-cards"></div>
+          </div>
+          <!-- CTA -->
+          <button data-id="69" id="dash-start-btn" class="w-full sm:w-auto bg-sky-400 hover:bg-sky-500 text-white font-semibold rounded-xl px-8 py-3.5 text-base transition card-lift mb-6">
+            Start Today's Session →
+          </button>
+          <!-- Progress Bar -->
+          <div data-id="70" class="bg-white rounded-2xl p-5 mb-6">
+            <div data-id="71" class="flex justify-between items-center mb-2">
+              <span data-id="72" class="text-sm font-semibold text-navy-500">Overall Progress</span>
+              <span data-id="73" class="text-sm font-bold text-sky-400" id="dash-progress-pct">0%</span>
+            </div>
+            <div data-id="74" class="w-full bg-surface-200 rounded-full h-3">
+              <div data-id="75" id="dash-progress-bar" class="bg-sky-400 h-3 rounded-full progress-fill" style="width:0%"></div>
+            </div>
+            <div data-id="76" class="text-xs text-gray-400 mt-1"><span data-id="77" id="dash-words-learned">0</span> / 360 words</div>
+          </div>
+          <!-- Mini Calendar -->
+          <div data-id="78" class="bg-white rounded-2xl p-5">
+            <h3 data-id="79" class="text-sm font-semibold text-navy-500 mb-3">Program Calendar</h3>
+            <div data-id="80" class="grid grid-cols-4 md:grid-cols-12 gap-2" id="dash-mini-calendar"></div>
+            <div data-id="81" class="flex items-center gap-4 mt-3 text-xs text-gray-400">
+              <span data-id="82" class="flex items-center gap-1"><span data-id="83" class="w-3 h-3 rounded bg-surface-200 inline-block"></span> Not started</span>
+              <span data-id="84" class="flex items-center gap-1"><span data-id="85" class="w-3 h-3 rounded bg-amber-200 inline-block"></span> Partial</span>
+              <span data-id="86" class="flex items-center gap-1"><span data-id="87" class="w-3 h-3 rounded bg-success-400 inline-block"></span> Complete</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- TODAY VIEW -->
+        <div data-id="88" id="view-today" class="view p-4 md:p-8 max-w-4xl mx-auto">
+          <div data-id="89" class="flex flex-wrap items-center gap-3 mb-4">
+            <h1 data-id="90" class="text-xl md:text-2xl font-bold text-navy-500" id="today-header">Week 1 · Day 1</h1>
+            <span data-id="91" id="today-tier-badge" class="tier-foundation inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold">
+              <span data-id="92" id="today-tier-emoji">🌱</span><span data-id="93" id="today-tier-text">Foundation</span>
+            </span>
+          </div>
+          <div data-id="94" class="text-sm text-gray-500 mb-4" id="today-theme"></div>
+          <!-- Session Tabs -->
+          <div data-id="95" class="flex border-b border-surface-200 mb-6 no-print" id="today-tabs"></div>
+          <!-- Session Content -->
+          <div data-id="96" id="today-content"></div>
+        </div>
+
+        <!-- WORD LISTS VIEW -->
+        <div data-id="97" id="view-wordlists" class="view p-4 md:p-8 max-w-4xl mx-auto">
+          <h1 data-id="98" class="text-xl md:text-2xl font-bold text-navy-500 mb-4">Word Lists</h1>
+          <!-- Month Tabs -->
+          <div data-id="99" class="flex gap-2 mb-6 no-print" id="wl-month-tabs">
+            <button data-id="100" data-month="1" class="wl-month-btn px-4 py-2 rounded-xl text-sm font-semibold bg-sky-400 text-white transition">Month 1</button>
+            <button data-id="101" data-month="2" class="wl-month-btn px-4 py-2 rounded-xl text-sm font-semibold bg-surface-200 text-navy-500 transition">Month 2</button>
+            <button data-id="102" data-month="3" class="wl-month-btn px-4 py-2 rounded-xl text-sm font-semibold bg-surface-200 text-navy-500 transition">Month 3</button>
+          </div>
+          <div data-id="103" id="wl-content"></div>
+        </div>
+
+        <!-- PROGRESS VIEW -->
+        <div data-id="104" id="view-progress" class="view p-4 md:p-8 max-w-4xl mx-auto">
+          <h1 data-id="105" class="text-xl md:text-2xl font-bold text-navy-500 mb-6">Progress</h1>
+          <!-- Stats -->
+          <div data-id="106" class="grid grid-cols-3 gap-3 md:gap-4 mb-6">
+            <div data-id="107" class="bg-white rounded-2xl p-4 text-center">
+              <div data-id="108" class="text-2xl md:text-3xl font-bold text-sky-400" id="prog-words">0</div>
+              <div data-id="109" class="text-xs text-gray-400 mt-1">Words Learned</div>
+            </div>
+            <div data-id="110" class="bg-white rounded-2xl p-4 text-center">
+              <div data-id="111" class="text-2xl md:text-3xl font-bold text-amber-400" id="prog-streak">0</div>
+              <div data-id="112" class="text-xs text-gray-400 mt-1">Day Streak</div>
+            </div>
+            <div data-id="113" class="bg-white rounded-2xl p-4 text-center">
+              <div data-id="114" class="text-2xl md:text-3xl font-bold text-navy-500" id="prog-weeks">0</div>
+              <div data-id="115" class="text-xs text-gray-400 mt-1">Weeks Done</div>
+            </div>
+          </div>
+          <!-- Monthly Bars -->
+          <div data-id="116" class="bg-white rounded-2xl p-5 mb-6">
+            <h3 data-id="117" class="text-sm font-semibold text-navy-500 mb-4">Monthly Breakdown</h3>
+            <div data-id="118" class="space-y-3">
+              <div data-id="119">
+                <div data-id="120" class="flex justify-between text-xs mb-1"><span data-id="121" class="font-medium text-green-700">🌱 Month 1 — Foundation</span><span data-id="122" id="prog-m1-pct">0%</span></div>
+                <div data-id="123" class="w-full bg-surface-200 rounded-full h-2.5"><div data-id="124" id="prog-m1-bar" class="bg-green-400 h-2.5 rounded-full progress-fill" style="width:0%"></div></div>
+              </div>
+              <div data-id="125">
+                <div data-id="126" class="flex justify-between text-xs mb-1"><span data-id="127" class="font-medium text-blue-700">📘 Month 2 — Intermediate</span><span data-id="128" id="prog-m2-pct">0%</span></div>
+                <div data-id="129" class="w-full bg-surface-200 rounded-full h-2.5"><div data-id="130" id="prog-m2-bar" class="bg-blue-400 h-2.5 rounded-full progress-fill" style="width:0%"></div></div>
+              </div>
+              <div data-id="131">
+                <div data-id="132" class="flex justify-between text-xs mb-1"><span data-id="133" class="font-medium text-purple-700">🚀 Month 3 — Advanced</span><span data-id="134" id="prog-m3-pct">0%</span></div>
+                <div data-id="135" class="w-full bg-surface-200 rounded-full h-2.5"><div data-id="136" id="prog-m3-bar" class="bg-purple-400 h-2.5 rounded-full progress-fill" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+          <!-- Heatmap -->
+          <div data-id="137" class="bg-white rounded-2xl p-5 mb-6">
+            <h3 data-id="138" class="text-sm font-semibold text-navy-500 mb-3">Weekly Completion Heatmap</h3>
+            <div data-id="139" class="overflow-x-auto">
+              <table data-id="140" class="w-full text-xs">
+                <thead data-id="141"><tr data-id="142"><th data-id="143" class="py-1 text-gray-400 font-medium">Week</th><th data-id="144" class="py-1 text-gray-400">D1</th><th data-id="145" class="py-1 text-gray-400">D2</th><th data-id="146" class="py-1 text-gray-400">D3</th><th data-id="147" class="py-1 text-gray-400">D4</th><th data-id="148" class="py-1 text-gray-400">D5</th><th data-id="149" class="py-1 text-gray-400">D6</th><th data-id="150" class="py-1 text-gray-400">D7</th></tr></thead>
+                <tbody data-id="151" id="prog-heatmap"></tbody>
+              </table>
+            </div>
+          </div>
+          <!-- Mastered Sets -->
+          <div data-id="152" class="bg-white rounded-2xl p-5 mb-6">
+            <h3 data-id="153" class="text-sm font-semibold text-navy-500 mb-3">Mastered Sets</h3>
+            <div data-id="154" id="prog-mastered" class="flex flex-wrap gap-2"></div>
+          </div>
+          <!-- Reset -->
+          <button data-id="155" id="reset-btn" class="bg-danger-100 hover:bg-danger-400 hover:text-white text-danger-600 font-semibold rounded-xl px-6 py-3 text-sm transition">Reset Progress</button>
+        </div>
+      </main>
+    </div>
+
+    <!-- BOTTOM NAV (mobile) -->
+    <nav data-id="156" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-surface-200 z-40 no-print">
+      <div data-id="157" class="grid grid-cols-4 py-2">
+        <button data-id="158" data-view="dashboard" class="bottom-nav-item active flex flex-col items-center py-1 text-sky-400">
+          <i data-id="159" data-lucide="layout-dashboard" class="w-5 h-5"></i>
+          <span data-id="160" class="text-[10px] mt-0.5 font-medium">Home</span>
+        </button>
+        <button data-id="161" data-view="today" class="bottom-nav-item flex flex-col items-center py-1 text-gray-400">
+          <i data-id="162" data-lucide="book-open" class="w-5 h-5"></i>
+          <span data-id="163" class="text-[10px] mt-0.5 font-medium">Today</span>
+        </button>
+        <button data-id="164" data-view="wordlists" class="bottom-nav-item flex flex-col items-center py-1 text-gray-400">
+          <i data-id="165" data-lucide="list" class="w-5 h-5"></i>
+          <span data-id="166" class="text-[10px] mt-0.5 font-medium">Words</span>
+        </button>
+        <button data-id="167" data-view="progress" class="bottom-nav-item flex flex-col items-center py-1 text-gray-400">
+          <i data-id="168" data-lucide="bar-chart-3" class="w-5 h-5"></i>
+          <span data-id="169" class="text-[10px] mt-0.5 font-medium">Progress</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- RESET CONFIRM MODAL -->
+    <div data-id="170" id="reset-modal" class="fixed inset-0 z-50 flex items-center justify-center modal-overlay hidden">
+      <div data-id="171" class="bg-white rounded-2xl shadow-2xl max-w-sm w-full mx-4 p-6 text-center">
+        <div data-id="172" class="text-4xl mb-3">⚠️</div>
+        <h3 data-id="173" class="text-lg font-bold text-navy-500 mb-2">Reset All Progress?</h3>
+        <p data-id="174" class="text-sm text-gray-500 mb-5">This will erase all your data. This action cannot be undone.</p>
+        <div data-id="175" class="flex gap-3">
+          <button data-id="176" id="reset-cancel" class="flex-1 bg-surface-200 text-navy-500 font-semibold rounded-xl py-2.5 text-sm transition hover:bg-surface-300">Cancel</button>
+          <button data-id="177" id="reset-confirm" class="flex-1 bg-danger-600 text-white font-semibold rounded-xl py-2.5 text-sm transition hover:bg-red-700">Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <footer data-id="178" class="py-6 text-center no-print">
+      <p data-id="179" class="text-xs text-gray-400">12-Week Spelling Program · Made by Copilot · Press <kbd data-id="180" class="bg-surface-200 px-1.5 py-0.5 rounded text-[10px]">P</kbd> for practice mode</p>
+    </footer>
+
+    <script>
+    // ═══════════════════════════════════════════════════════
+    // PROGRAM DATA
+    // ═══════════════════════════════════════════════════════
+    const PROGRAM = {
+      weeks: [
+        { week: 1, tier: "Foundation", theme: "ie/ei patterns & double letters", sets: [
+          { id:"1A", label:"Set 1A", words:["achieve","believe","receive","perceive","relieve","retrieve","conceive","deceive","reprieve","grieve"] },
+          { id:"1B", label:"Set 1B", words:["separate","desperate","temperature","literature","government","different","reference","preference","conference","interference"] },
+          { id:"1C", label:"Set 1C", words:["necessary","occasion","recommend","occurred","beginning","committee","possess","succeed","address","absence"] }
+        ]},
+        { week: 2, tier: "Foundation", theme: "Silent letters & tricky endings", sets: [
+          { id:"2A", label:"Set 2A", words:["neighbor","conscience","mysterious","prejudice","privilege","recognize","relevant","schedule","surprise","symbol"] },
+          { id:"2B", label:"Set 2B", words:["rhythm","restaurant","questionnaire","pronunciation","mischievous","magnificent","parliament","occasionally","sincerely","thorough"] },
+          { id:"2C", label:"Set 2C", words:["tomorrow","tragedy","usually","similar","sufficient","sophomore","secretary","acquaintance","acknowledgment","altogether"] }
+        ]},
+        { week: 3, tier: "Foundation", theme: "Common academic words", sets: [
+          { id:"3A", label:"Set 3A", words:["abundance","advertisement","aggravate","ambiguous","anonymous","anticipate","approximately","argument","attendance","authority"] },
+          { id:"3B", label:"Set 3B", words:["available","boundary","campaign","candidate","capacity","certainly","challenge","character","circumstance","collaborate"] },
+          { id:"3C", label:"Set 3C", words:["communicate","competition","concentrate","consequence","considerable","consistency","constitute","continuous","controversial","convenience"] }
+        ]},
+        { week: 4, tier: "Foundation", theme: "Everyday challenge words", sets: [
+          { id:"4A", label:"Set 4A", words:["correspond","criticize","curiosity","democracy","dependent","description","destination","determine","difference","difficulty"] },
+          { id:"4B", label:"Set 4B", words:["disappear","disappoint","discipline","distinguish","dominate","elegant","embarrass","emphasize","encourage","environment"] },
+          { id:"4C", label:"Set 4C", words:["especially","evidence","exaggerate","excellent","existence","experience","explanation","extraordinary","familiar","fascinate"] }
+        ]},
+        { week: 5, tier: "Intermediate", theme: "Prefixes: mis- & pre-", sets: [
+          { id:"5A", label:"Set 5A", words:["mispronounce","misunderstand","misrepresent","misconduct","miscalculate","mislead","misinterpret","misbehave","misfortune","misjudge"] },
+          { id:"5B", label:"Set 5B", words:["precaution","predetermine","predominate","prejudge","preliminary","premature","preoccupy","prerequisite","precede","precarious"] },
+          { id:"5C", label:"Set 5C", words:["supernatural","superimpose","superfluous","supersede","supplement","suppress","surrender","surveillance","survive","sustain"] }
+        ]},
+        { week: 6, tier: "Intermediate", theme: "Latin-root words", sets: [
+          { id:"6A", label:"Set 6A", words:["allegiance","alliance","alleviate","allotment","amateur","ambitious","amendment","ammunition","analysis","anniversary"] },
+          { id:"6B", label:"Set 6B", words:["apparatus","apparent","appreciate","appropriate","approximate","arbitrary","architecture","arithmetic","artificial","assignment"] },
+          { id:"6C", label:"Set 6C", words:["exasperate","exceptional","exhibition","exhilarate","application","apprentice","approval","approximation","aspiration","assumption"] }
+        ]},
+        { week: 7, tier: "Intermediate", theme: "Greek-root & scientific words", sets: [
+          { id:"7A", label:"Set 7A", words:["bibliography","biological","catastrophe","chromosome","chronological","civilization","coincidence","commemorate","commencement","commissioner"] },
+          { id:"7B", label:"Set 7B", words:["commitment","comparison","complement","complexion","compliment","comprehension","concealment","concentration","conclusion","confirmation"] },
+          { id:"7C", label:"Set 7C", words:["congestion","conjunction","conscientious","consultation","contamination","contradiction","corroborate","counterfeit","cultivation","declaration"] }
+        ]},
+        { week: 8, tier: "Intermediate", theme: "Complex patterns & word families", sets: [
+          { id:"8A", label:"Set 8A", words:["deficiency","deliberate","demonstration","denomination","department","deteriorate","determination","abbreviation","accomplishment","accumulation"] },
+          { id:"8B", label:"Set 8B", words:["acquittal","adjacent","admonish","adolescent","adversary","advocate","aesthetic","aggression","amiable","amplify"] },
+          { id:"8C", label:"Set 8C", words:["analogy","anarchy","anthropology","apprehension","archetype","articulate","benevolent","bouquet","bureaucracy","caricature"] }
+        ]},
+        { week: 9, tier: "Advanced", theme: "Advanced vocabulary: feelings & traits", sets: [
+          { id:"9A", label:"Set 9A", words:["catastrophic","celestial","charismatic","claustrophobia","commensurate","commentary","compassionate","compatible","comprehensive","conceivable"] },
+          { id:"9B", label:"Set 9B", words:["conscientious","cosmopolitan","curriculum","cynical","decipher","desolate","diligent","discrepancy","diversity","eloquent"] },
+          { id:"9C", label:"Set 9C", words:["emancipate","embellish","emphatic","equivalent","exorbitant","expedition","exuberant","facilitate","ferocious","formidable"] }
+        ]},
+        { week:10, tier: "Advanced", theme: "Character & society words", sets: [
+          { id:"10A", label:"Set 10A", words:["fundamental","glamorous","gregarious","gullible","harmonious","heinous","hierarchy","hypocrite","illuminate","immaculate"] },
+          { id:"10B", label:"Set 10B", words:["impeccable","imperialism","impertinent","impetuous","implications","inconvenient","inevitable","influential","ingenious","injustice"] },
+          { id:"10C", label:"Set 10C", words:["innocuous","inquisitive","insignificant","inspiration","integrity","intelligent","intrepid","juxtapose","labyrinth","legitimate"] }
+        ]},
+        { week:11, tier: "Advanced", theme: "Power vocabulary for essays", sets: [
+          { id:"11A", label:"Set 11A", words:["luminous","magnificence","melancholy","metamorphosis","meticulous","millennium","mnemonic","monotonous","nauseating","negligent"] },
+          { id:"11B", label:"Set 11B", words:["oblivious","obsolete","ominous","omniscient","oppressive","optimistic","ostentatious","painstaking","pandemonium","panoramic"] },
+          { id:"11C", label:"Set 11C", words:["paradox","peculiar","perseverance","phenomenal","philosophical","plagiarism","plausible","prejudicial","preliminary","pretentious"] }
+        ]},
+        { week:12, tier: "Advanced", theme: "Capstone — high-level mastery", sets: [
+          { id:"12A", label:"Set 12A", words:["procrastinate","proficient","pronounced","prophetic","punctuation","quarantine","reciprocate","reconcile","redemption","relinquish"] },
+          { id:"12B", label:"Set 12B", words:["reminiscent","renaissance","repercussion","resilience","reverberate","revolutionary","rigorous","simultaneous","sophisticated","spontaneous"] },
+          { id:"12C", label:"Set 12C", words:["subordinate","synonymous","tranquility","treacherous","triumphant","unequivocal","venerable","versatile","vivacious","zealous"] }
+        ]}
+      ]
+    };
+
+    // ═══════════════════════════════════════════════════════
+    // SCHEDULE LOGIC
+    // ═══════════════════════════════════════════════════════
+    function getDayInfo(week, dayOfWeek) {
+      const w = PROGRAM.weeks[week - 1];
+      if (!w) return null;
+      if (dayOfWeek === 7) return { type: "review", sets: w.sets, week: w.week, tier: w.tier, theme: w.theme };
+      const setIndex = Math.floor((dayOfWeek - 1) / 2);
+      const isFirstDay = (dayOfWeek % 2) === 1;
+      return {
+        type: "learn",
+        morning: { label: "Study", set: w.sets[setIndex] },
+        afternoon: { label: "Practice", set: setIndex > 0 ? w.sets[setIndex - 1] : (week > 1 ? PROGRAM.weeks[week - 2].sets[2] : w.sets[setIndex]) },
+        isFirstDay,
+        tier: w.tier,
+        theme: w.theme
+      };
+    }
+
+    function getMonth(week) { return week <= 4 ? 1 : week <= 8 ? 2 : 3; }
+    function getTierEmoji(tier) { return tier === 'Foundation' ? '🌱' : tier === 'Intermediate' ? '📘' : '🚀'; }
+    function getTierClass(tier) { return tier === 'Foundation' ? 'tier-foundation' : tier === 'Intermediate' ? 'tier-intermediate' : 'tier-advanced'; }
+
+    // ═══════════════════════════════════════════════════════
+    // LOCAL STORAGE
+    // ═══════════════════════════════════════════════════════
+    const STORAGE_KEY = 'spelling_pro_data';
+    function defaultData() {
+      return {
+        userName: 'Learner',
+        programStartDate: new Date().toISOString().split('T')[0],
+        currentWeek: 1,
+        currentDay: 1,
+        completedSets: [],
+        completedDays: [],
+        quizScores: {},
+        streak: 0,
+        lastStudiedDate: null
+      };
+    }
+    function loadData() {
+      try { const d = JSON.parse(localStorage.getItem(STORAGE_KEY)); return d ? { ...defaultData(), ...d } : null; }
+      catch(e) { return null; }
+    }
+    function saveData(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+    let DATA = loadData();
+
+    // ═══════════════════════════════════════════════════════
+    // UTILITIES
+    // ═══════════════════════════════════════════════════════
+    function shuffleArray(arr) { const a = [...arr]; for(let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+    function getTimeGreeting() {
+      const h = new Date().getHours();
+      if (h < 12) return 'Good morning';
+      if (h < 17) return 'Good afternoon';
+      return 'Good evening';
+    }
+
+    function formatDate(d) {
+      return new Date(d).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+    }
+
+    function dayKey(w, d) { return `w${w}d${d}`; }
+
+    function getCompletedWordsCount() {
+      const sets = new Set(DATA.completedSets);
+      let count = 0;
+      PROGRAM.weeks.forEach(w => w.sets.forEach(s => { if(sets.has(s.id)) count += s.words.length; }));
+      return count;
+    }
+
+    function getCompletedWeeks() {
+      let count = 0;
+      for (let w = 1; w <= 12; w++) {
+        const weekSets = PROGRAM.weeks[w-1].sets.map(s => s.id);
+        if (weekSets.every(id => DATA.completedSets.includes(id))) count++;
+      }
+      return count;
+    }
+
+    function updateStreak() {
+      const today = new Date().toDateString();
+      if (DATA.lastStudiedDate === today) return;
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      DATA.streak = DATA.lastStudiedDate === yesterday ? DATA.streak + 1 : 1;
+      DATA.lastStudiedDate = today;
+      saveData(DATA);
+    }
+
+    function speakWord(word) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(word);
+        u.rate = 0.7;
+        u.pitch = 1;
+        u.lang = 'en-US';
+        window.speechSynthesis.speak(u);
+      }
+    }
+
+    function launchConfetti() {
+      const colors = ['#f5a623','#4a9eca','#4ade80','#f87171','#a78bfa','#fbbf24'];
+      for (let i = 0; i < 60; i++) {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.left = Math.random() * 100 + 'vw';
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDelay = Math.random() * 2 + 's';
+        el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        el.style.width = (6 + Math.random() * 8) + 'px';
+        el.style.height = (6 + Math.random() * 8) + 'px';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 5000);
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // NAVIGATION
+    // ═══════════════════════════════════════════════════════
+    let currentView = 'dashboard';
+
+    function switchView(name) {
+      currentView = name;
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + name);
+      if (target) target.classList.add('active');
+      document.querySelectorAll('.sidebar-link').forEach(b => {
+        b.classList.toggle('active', b.dataset.view === name);
+      });
+      document.querySelectorAll('.bottom-nav-item').forEach(b => {
+        const isActive = b.dataset.view === name;
+        b.classList.toggle('active', isActive);
+        b.classList.toggle('text-sky-400', isActive);
+        b.classList.toggle('text-gray-400', !isActive);
+      });
+      if (name === 'dashboard') renderDashboard();
+      if (name === 'today') renderToday();
+      if (name === 'wordlists') renderWordLists(1);
+      if (name === 'progress') renderProgress();
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // DASHBOARD
+    // ═══════════════════════════════════════════════════════
+    function renderDashboard() {
+      const w = DATA.currentWeek;
+      const d = DATA.currentDay;
+      const tier = PROGRAM.weeks[Math.min(w, 12) - 1].tier;
+      const month = getMonth(w);
+
+      document.getElementById('greeting').textContent = `${getTimeGreeting()}, ${DATA.userName}!`;
+      document.getElementById('greeting-sub').textContent = `Week ${w}, Day ${d} of your spelling journey`;
+      document.getElementById('dash-week').textContent = w;
+      document.getElementById('dash-day').textContent = d;
+      document.getElementById('dash-month').textContent = month;
+      document.getElementById('dash-month-label').textContent = tier;
+      document.getElementById('dash-streak').textContent = DATA.streak;
+      document.getElementById('top-streak').textContent = DATA.streak;
+
+      const badge = document.getElementById('dash-tier-badge');
+      badge.className = `${getTierClass(tier)} inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold`;
+      document.getElementById('dash-tier-emoji').textContent = getTierEmoji(tier);
+      document.getElementById('dash-tier-text').textContent = tier;
+      document.getElementById('sidebar-tier-emoji').textContent = getTierEmoji(tier);
+      document.getElementById('sidebar-tier-label').textContent = tier;
+
+      const wordsLearned = getCompletedWordsCount();
+      const pct = Math.round((wordsLearned / 360) * 100);
+      document.getElementById('dash-progress-pct').textContent = pct + '%';
+      document.getElementById('dash-progress-bar').style.width = pct + '%';
+      document.getElementById('dash-words-learned').textContent = wordsLearned;
+
+      // Today's focus cards
+      const info = getDayInfo(w, d);
+      const container = document.getElementById('dash-focus-cards');
+      container.innerHTML = '';
+      if (info) {
+        if (info.type === 'review') {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl p-4 card-lift cursor-pointer border-2 border-amber-100';
+          card.innerHTML = `<div class="flex items-center gap-2 mb-1"><span>📚</span><span class="font-semibold text-navy-500">Weekly Review</span></div><div class="text-xs text-gray-400">All 30 words from Week ${w}</div>`;
+          card.addEventListener('click', () => switchView('today'));
+          container.appendChild(card);
+        } else {
+          const mCard = document.createElement('div');
+          mCard.className = 'bg-white rounded-2xl p-4 card-lift cursor-pointer border-2 border-sky-100';
+          mCard.innerHTML = `<div class="flex items-center gap-2 mb-1"><span>☀️</span><span class="font-semibold text-navy-500">Morning: Study ${info.morning.set.label}</span></div><div class="text-xs text-gray-400">${info.morning.set.words.slice(0,3).join(', ')}…</div>`;
+          mCard.addEventListener('click', () => switchView('today'));
+          container.appendChild(mCard);
+
+          const aCard = document.createElement('div');
+          aCard.className = 'bg-white rounded-2xl p-4 card-lift cursor-pointer border-2 border-amber-100';
+          aCard.innerHTML = `<div class="flex items-center gap-2 mb-1"><span>🌤️</span><span class="font-semibold text-navy-500">Afternoon: Practice ${info.afternoon.set.label}</span></div><div class="text-xs text-gray-400">${info.afternoon.set.words.slice(0,3).join(', ')}…</div>`;
+          aCard.addEventListener('click', () => switchView('today'));
+          container.appendChild(aCard);
+        }
+      }
+
+      // Mini calendar
+      const cal = document.getElementById('dash-mini-calendar');
+      cal.innerHTML = '';
+      for (let wk = 1; wk <= 12; wk++) {
+        const weekSets = PROGRAM.weeks[wk-1].sets.map(s => s.id);
+        const done = weekSets.filter(id => DATA.completedSets.includes(id)).length;
+        let bg = 'bg-surface-200';
+        if (done === 3) bg = 'bg-success-400';
+        else if (done > 0) bg = 'bg-amber-200';
+        const cell = document.createElement('div');
+        cell.className = `${bg} rounded-lg p-2 text-center text-xs font-semibold heatmap-cell`;
+        cell.textContent = `W${wk}`;
+        cell.title = `Week ${wk}: ${done}/3 sets`;
+        cal.appendChild(cell);
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // TODAY VIEW
+    // ═══════════════════════════════════════════════════════
+    let activeQuiz = null;
+
+    function renderToday() {
+      const w = DATA.currentWeek;
+      const d = DATA.currentDay;
+      const info = getDayInfo(w, d);
+      if (!info) return;
+      const tier = info.tier;
+
+      document.getElementById('today-header').textContent = `Week ${w} · Day ${d}`;
+      const tbadge = document.getElementById('today-tier-badge');
+      tbadge.className = `${getTierClass(tier)} inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold`;
+      document.getElementById('today-tier-emoji').textContent = getTierEmoji(tier);
+      document.getElementById('today-tier-text').textContent = tier;
+      document.getElementById('today-theme').textContent = `Theme: ${info.theme}`;
+
+      const tabsEl = document.getElementById('today-tabs');
+      tabsEl.innerHTML = '';
+      const contentEl = document.getElementById('today-content');
+
+      if (info.type === 'review') {
+        const tab = document.createElement('button');
+        tab.className = 'tab-btn-session active px-4 py-3 text-sm';
+        tab.textContent = '📚 Weekly Review';
+        tabsEl.appendChild(tab);
+        renderReviewSession(contentEl, info.sets, w);
+      } else {
+        const mTab = document.createElement('button');
+        mTab.className = 'tab-btn-session active px-4 py-3 text-sm cursor-pointer';
+        mTab.textContent = '☀️ Morning Session';
+        mTab.dataset.session = 'morning';
+        tabsEl.appendChild(mTab);
+
+        const aTab = document.createElement('button');
+        aTab.className = 'tab-btn-session px-4 py-3 text-sm cursor-pointer text-gray-400';
+        aTab.textContent = '🌤️ Afternoon Session';
+        aTab.dataset.session = 'afternoon';
+        tabsEl.appendChild(aTab);
+
+        renderMorningSession(contentEl, info.morning.set);
+
+        mTab.addEventListener('click', () => {
+          tabsEl.querySelectorAll('.tab-btn-session').forEach(t => { t.classList.remove('active'); t.classList.add('text-gray-400'); });
+          mTab.classList.add('active'); mTab.classList.remove('text-gray-400');
+          renderMorningSession(contentEl, info.morning.set);
+        });
+        aTab.addEventListener('click', () => {
+          tabsEl.querySelectorAll('.tab-btn-session').forEach(t => { t.classList.remove('active'); t.classList.add('text-gray-400'); });
+          aTab.classList.add('active'); aTab.classList.remove('text-gray-400');
+          renderAfternoonSession(contentEl, info.afternoon.set);
+        });
+      }
+    }
+
+    function renderMorningSession(container, set) {
+      activeQuiz = null;
+      const isCompleted = DATA.completedSets.includes(set.id);
+      let html = `
+        <div class="mb-6">
+          <h2 class="text-lg font-semibold text-navy-500 mb-1">Today's Word Set — ${set.label}</h2>
+          <p class="text-xs text-gray-400 mb-4">${isCompleted ? '✅ Completed' : 'Study these words carefully'}</p>
+          <div class="word-card-grid mb-6">
+            ${set.words.map((word, i) => `
+              <div class="bg-white rounded-xl p-4 card-lift border border-surface-200">
+                <div class="text-lg font-semibold text-navy-500 mb-1">${word}</div>
+                <button class="hint-toggle text-xs text-sky-400 hover:text-sky-500 font-medium cursor-pointer" data-idx="${i}">Show hint</button>
+                <div class="hint-content hidden mt-2 text-xs text-gray-500 italic bg-sky-50 p-2 rounded-lg" data-idx="${i}">Use "${word}" in a sentence to remember it.</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl p-5 mb-6">
+          <h3 class="text-base font-semibold text-navy-500 mb-3">⚡ Flashcard Practice</h3>
+          <p class="text-xs text-gray-400 mb-4">Type each word correctly. Press Enter to submit.</p>
+          <div id="flashcard-area">
+            <div class="text-center mb-4">
+              <div id="fc-word" class="text-3xl font-bold text-navy-500 py-8 bg-sky-50 rounded-2xl mb-4 transition-all duration-300">${set.words[0]}</div>
+              <div class="text-xs text-gray-400 mb-2">Now hide the word and type it from memory:</div>
+              <div class="flex gap-2 max-w-md mx-auto">
+                <input id="fc-input" type="text" class="flex-1 rounded-xl border border-surface-300 px-4 py-3 text-base flashcard-input" placeholder="Type the word..." autocomplete="off" autocapitalize="off" />
+                <button id="fc-submit" class="bg-sky-400 hover:bg-sky-500 text-white font-semibold rounded-xl px-5 py-3 text-sm transition">Check</button>
+              </div>
+              <div id="fc-feedback" class="mt-3 text-sm font-medium"></div>
+              <div class="mt-3 text-xs text-gray-400">Word <span id="fc-current">1</span> of ${set.words.length}</div>
+              <div class="w-full bg-surface-200 rounded-full h-2 mt-2"><div id="fc-progress" class="bg-sky-400 h-2 rounded-full quiz-progress-bar" style="width:10%"></div></div>
+            </div>
+          </div>
+        </div>
+        <button id="mark-morning-complete" class="w-full sm:w-auto ${isCompleted ? 'bg-success-400' : 'bg-sky-400 hover:bg-sky-500'} text-white font-semibold rounded-xl px-8 py-3 text-sm transition">
+          ${isCompleted ? '✅ Set Completed' : 'Mark Set Complete'}
+        </button>
+      `;
+      container.innerHTML = html;
+
+      // Hint toggles
+      container.querySelectorAll('.hint-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = btn.dataset.idx;
+          const content = container.querySelector(`.hint-content[data-idx="${idx}"]`);
+          content.classList.toggle('hidden');
+          btn.textContent = content.classList.contains('hidden') ? 'Show hint' : 'Hide hint';
+        });
+      });
+
+      // Flashcard logic
+      let fcIdx = 0;
+      let fcScore = 0;
+      let fcStartTime = Date.now();
+      const fcWordEl = container.querySelector('#fc-word');
+      const fcInput = container.querySelector('#fc-input');
+      const fcSubmit = container.querySelector('#fc-submit');
+      const fcFeedback = container.querySelector('#fc-feedback');
+      const fcCurrent = container.querySelector('#fc-current');
+      const fcProg = container.querySelector('#fc-progress');
+
+      // Show word for 3 seconds then hide
+      let hideTimeout;
+      function showFlashcardWord() {
+        fcWordEl.textContent = set.words[fcIdx];
+        fcWordEl.classList.remove('bg-success-100', 'bg-danger-100', 'shake');
+        fcWordEl.classList.add('bg-sky-50');
+        fcFeedback.textContent = '';
+        fcInput.value = '';
+        fcInput.focus();
+        fcCurrent.textContent = fcIdx + 1;
+        fcProg.style.width = ((fcIdx + 1) / set.words.length * 100) + '%';
+        clearTimeout(hideTimeout);
+        hideTimeout = setTimeout(() => {
+          fcWordEl.textContent = '🤔 Type it!';
+          fcWordEl.classList.remove('bg-sky-50');
+          fcWordEl.classList.add('bg-surface-100');
+        }, 3000);
+      }
+
+      function checkFlashcard() {
+        clearTimeout(hideTimeout);
+        const answer = fcInput.value.trim().toLowerCase();
+        const correct = set.words[fcIdx].toLowerCase();
+        if (answer === correct) {
+          fcScore++;
+          fcWordEl.textContent = '✅ ' + set.words[fcIdx];
+          fcWordEl.classList.remove('bg-sky-50', 'bg-surface-100');
+          fcWordEl.classList.add('bg-success-100');
+          fcFeedback.innerHTML = '<span class="text-green-600">Correct!</span>';
+        } else {
+          fcWordEl.textContent = '❌ ' + set.words[fcIdx];
+          fcWordEl.classList.remove('bg-sky-50', 'bg-surface-100');
+          fcWordEl.classList.add('bg-danger-100', 'shake');
+          fcFeedback.innerHTML = `<span class="text-red-600">Correct spelling: <strong>${set.words[fcIdx]}</strong></span>`;
+        }
+        fcIdx++;
+        if (fcIdx < set.words.length) {
+          setTimeout(showFlashcardWord, answer === correct ? 1000 : 2000);
+        } else {
+          const elapsed = Math.round((Date.now() - fcStartTime) / 1000);
+          setTimeout(() => {
+            const area = container.querySelector('#flashcard-area');
+            area.innerHTML = `
+              <div class="text-center py-8">
+                <div class="text-4xl mb-3">${fcScore >= 9 ? '🎉' : fcScore >= 7 ? '👏' : '💪'}</div>
+                <div class="text-2xl font-bold text-navy-500 mb-1">${fcScore} / ${set.words.length}</div>
+                <div class="text-sm text-gray-500 mb-1">Time: ${Math.floor(elapsed/60)}m ${elapsed%60}s</div>
+                <div class="text-xs text-gray-400">${fcScore >= 9 ? 'Outstanding!' : fcScore >= 7 ? 'Great job!' : 'Keep practicing!'}</div>
+              </div>
+            `;
+            if (fcScore >= 9) launchConfetti();
+            DATA.quizScores[set.id + '_morning'] = fcScore;
+            saveData(DATA);
+          }, 1500);
+        }
+      }
+
+      if (fcSubmit) fcSubmit.addEventListener('click', checkFlashcard);
+      if (fcInput) fcInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkFlashcard(); });
+      showFlashcardWord();
+
+      // Mark complete
+      const markBtn = container.querySelector('#mark-morning-complete');
+      if (markBtn && !isCompleted) {
+        markBtn.addEventListener('click', () => {
+          if (!DATA.completedSets.includes(set.id)) {
+            DATA.completedSets.push(set.id);
+            updateStreak();
+            if (!DATA.completedDays.includes(dayKey(DATA.currentWeek, DATA.currentDay))) {
+              DATA.completedDays.push(dayKey(DATA.currentWeek, DATA.currentDay));
+            }
+            saveData(DATA);
+            markBtn.textContent = '✅ Set Completed';
+            markBtn.classList.remove('bg-sky-400', 'hover:bg-sky-500');
+            markBtn.classList.add('bg-success-400');
+          }
+        });
+      }
+    }
+
+    function renderAfternoonSession(container, set) {
+      activeQuiz = null;
+      const isCompleted = DATA.completedSets.includes(set.id + '_pm');
+      let html = `
+        <div class="mb-6">
+          <h2 class="text-lg font-semibold text-navy-500 mb-1">Practice — ${set.label}</h2>
+          <p class="text-xs text-gray-400 mb-4">Listen and spell each word correctly.</p>
+          <div id="spell-quiz-area">
+            <div class="bg-white rounded-2xl p-6 text-center">
+              <div class="text-xs text-gray-400 mb-4">Word <span id="sq-current">1</span> of ${set.words.length}</div>
+              <div class="w-full bg-surface-200 rounded-full h-2 mb-6"><div id="sq-progress" class="bg-amber-400 h-2 rounded-full quiz-progress-bar" style="width:10%"></div></div>
+              <div id="sq-prompt" class="text-5xl mb-6">🔊</div>
+              <div class="flex gap-2 justify-center mb-2">
+                <button id="sq-hear" class="bg-amber-400 hover:bg-amber-500 text-white font-semibold rounded-xl px-5 py-2.5 text-sm transition flex items-center gap-2">
+                  <i data-lucide="volume-2" class="w-4 h-4"></i> Hear Word
+                </button>
+                <button id="sq-hear-again" class="bg-surface-200 hover:bg-surface-300 text-navy-500 font-medium rounded-xl px-4 py-2.5 text-sm transition">Hear Again</button>
+              </div>
+              <div class="flex gap-2 max-w-md mx-auto mt-4">
+                <input id="sq-input" type="text" class="flex-1 rounded-xl border border-surface-300 px-4 py-3 text-base flashcard-input" placeholder="Type the spelling..." autocomplete="off" autocapitalize="off" />
+                <button id="sq-submit" class="bg-sky-400 hover:bg-sky-500 text-white font-semibold rounded-xl px-5 py-3 text-sm transition">Submit</button>
+              </div>
+              <div id="sq-feedback" class="mt-3 text-sm font-medium"></div>
+            </div>
+          </div>
+          <button id="sq-reveal" class="mt-4 text-sm text-sky-400 hover:text-sky-500 font-medium cursor-pointer">Reveal all words</button>
+          <div id="sq-reveal-content" class="hidden mt-3 bg-white rounded-xl p-4">
+            <div class="word-card-grid">${set.words.map(w => `<div class="bg-sky-50 rounded-lg p-2 text-sm font-medium text-navy-500 text-center">${w}</div>`).join('')}</div>
+          </div>
+        </div>
+        <button id="mark-afternoon-complete" class="w-full sm:w-auto ${isCompleted ? 'bg-success-400' : 'bg-amber-400 hover:bg-amber-500'} text-white font-semibold rounded-xl px-8 py-3 text-sm transition">
+          ${isCompleted ? '✅ Practice Completed' : 'Mark Practice Complete'}
+        </button>
+      `;
+      container.innerHTML = html;
+      if (typeof lucide !== "undefined" && typeof lucide.createIcons === "function") lucide.createIcons();
+
+      // Spell quiz logic
+      const words = shuffleArray([...set.words]);
+      let sqIdx = 0;
+      let sqScore = 0;
+
+      function playCurrentWord() { speakWord(words[sqIdx]); }
+
+      const sqHear = container.querySelector('#sq-hear');
+      const sqHearAgain = container.querySelector('#sq-hear-again');
+      const sqInput = container.querySelector('#sq-input');
+      const sqSubmit = container.querySelector('#sq-submit');
+      const sqFeedback = container.querySelector('#sq-feedback');
+      const sqCurrent = container.querySelector('#sq-current');
+      const sqProg = container.querySelector('#sq-progress');
+
+      if (sqHear) sqHear.addEventListener('click', playCurrentWord);
+      if (sqHearAgain) sqHearAgain.addEventListener('click', playCurrentWord);
+
+      function submitSpelling() {
+        const answer = sqInput.value.trim().toLowerCase();
+        const correct = words[sqIdx].toLowerCase();
+        if (!answer) return;
+        if (answer === correct) {
+          sqScore++;
+          sqFeedback.innerHTML = '<span class="text-green-600">✅ Correct!</span>';
+        } else {
+          sqFeedback.innerHTML = `<span class="text-red-600">❌ Correct: <strong>${words[sqIdx]}</strong></span>`;
+        }
+        sqIdx++;
+        if (sqIdx < words.length) {
+          setTimeout(() => {
+            sqFeedback.textContent = '';
+            sqInput.value = '';
+            sqCurrent.textContent = sqIdx + 1;
+            sqProg.style.width = ((sqIdx + 1) / words.length * 100) + '%';
+            sqInput.focus();
+          }, 1500);
+        } else {
+          setTimeout(() => {
+            const area = container.querySelector('#spell-quiz-area');
+            area.innerHTML = `
+              <div class="bg-white rounded-2xl p-8 text-center">
+                <div class="text-4xl mb-3">${sqScore >= 9 ? '🎉' : sqScore >= 7 ? '👏' : '💪'}</div>
+                <div class="text-2xl font-bold text-navy-500 mb-2">${sqScore} / ${words.length}</div>
+                <div class="text-sm text-gray-500">${sqScore >= 9 ? 'Amazing spelling!' : sqScore >= 7 ? 'Great effort!' : 'Keep practicing!'}</div>
+              </div>`;
+            if (sqScore >= 9) launchConfetti();
+            DATA.quizScores[set.id + '_pm'] = sqScore;
+            saveData(DATA);
+          }, 1500);
+        }
+      }
+
+      if (sqSubmit) sqSubmit.addEventListener('click', submitSpelling);
+      if (sqInput) sqInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitSpelling(); });
+
+      // Reveal
+      const revealBtn = container.querySelector('#sq-reveal');
+      const revealContent = container.querySelector('#sq-reveal-content');
+      if (revealBtn) revealBtn.addEventListener('click', () => revealContent.classList.toggle('hidden'));
+
+      // Mark complete
+      const markBtn = container.querySelector('#mark-afternoon-complete');
+      if (markBtn && !isCompleted) {
+        markBtn.addEventListener('click', () => {
+          const pmId = set.id + '_pm';
+          if (!DATA.completedSets.includes(pmId)) {
+            DATA.completedSets.push(pmId);
+            updateStreak();
+            saveData(DATA);
+            markBtn.textContent = '✅ Practice Completed';
+            markBtn.classList.remove('bg-amber-400', 'hover:bg-amber-500');
+            markBtn.classList.add('bg-success-400');
+          }
+        });
+      }
+    }
+
+    function renderReviewSession(container, sets, week) {
+      activeQuiz = null;
+      const allWords = shuffleArray(sets.flatMap(s => s.words));
+      let rIdx = 0;
+      let rScore = 0;
+
+      let html = `
+        <div class="mb-6">
+          <h2 class="text-lg font-semibold text-navy-500 mb-1">📚 Weekly Review — Week ${week}</h2>
+          <p class="text-xs text-gray-400 mb-4">All 30 words, randomized. Listen and spell!</p>
+          <div id="review-quiz-area">
+            <div class="bg-white rounded-2xl p-6 text-center">
+              <div class="text-xs text-gray-400 mb-3">Word <span id="rq-current">1</span> of ${allWords.length}</div>
+              <div class="w-full bg-surface-200 rounded-full h-2 mb-6"><div id="rq-progress" class="bg-purple-400 h-2 rounded-full quiz-progress-bar" style="width:${100/allWords.length}%"></div></div>
+              <div class="text-5xl mb-4">🔊</div>
+              <div class="flex gap-2 justify-center mb-4">
+                <button id="rq-hear" class="bg-purple-500 hover:bg-purple-600 text-white font-semibold rounded-xl px-5 py-2.5 text-sm transition">Hear Word</button>
+                <button id="rq-hear-again" class="bg-surface-200 hover:bg-surface-300 text-navy-500 font-medium rounded-xl px-4 py-2.5 text-sm transition">Hear Again</button>
+              </div>
+              <div class="flex gap-2 max-w-md mx-auto">
+                <input id="rq-input" type="text" class="flex-1 rounded-xl border border-surface-300 px-4 py-3 text-base flashcard-input" placeholder="Spell it..." autocomplete="off" autocapitalize="off" />
+                <button id="rq-submit" class="bg-sky-400 hover:bg-sky-500 text-white font-semibold rounded-xl px-5 py-3 text-sm transition">Submit</button>
+              </div>
+              <div id="rq-feedback" class="mt-3 text-sm font-medium"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      container.innerHTML = html;
+
+      function playWord() { speakWord(allWords[rIdx]); }
+
+      const rHear = container.querySelector('#rq-hear');
+      const rHearAgain = container.querySelector('#rq-hear-again');
+      const rInput = container.querySelector('#rq-input');
+      const rSubmit = container.querySelector('#rq-submit');
+      const rFeedback = container.querySelector('#rq-feedback');
+      const rCurrent = container.querySelector('#rq-current');
+      const rProg = container.querySelector('#rq-progress');
+
+      if (rHear) rHear.addEventListener('click', playWord);
+      if (rHearAgain) rHearAgain.addEventListener('click', playWord);
+
+      function submitReview() {
+        const answer = rInput.value.trim().toLowerCase();
+        const correct = allWords[rIdx].toLowerCase();
+        if (!answer) return;
+        if (answer === correct) {
+          rScore++;
+          rFeedback.innerHTML = '<span class="text-green-600">✅ Correct!</span>';
+        } else {
+          rFeedback.innerHTML = `<span class="text-red-600">❌ Correct: <strong>${allWords[rIdx]}</strong></span>`;
+        }
+        rIdx++;
+        if (rIdx < allWords.length) {
+          setTimeout(() => {
+            rFeedback.textContent = '';
+            rInput.value = '';
+            rCurrent.textContent = rIdx + 1;
+            rProg.style.width = ((rIdx + 1) / allWords.length * 100) + '%';
+            rInput.focus();
+          }, 1500);
+        } else {
+          const stars = rScore >= 27 ? '⭐⭐⭐' : rScore >= 21 ? '⭐⭐' : rScore >= 15 ? '⭐' : '';
+          setTimeout(() => {
+            const area = container.querySelector('#review-quiz-area');
+            area.innerHTML = `
+              <div class="bg-white rounded-2xl p-8 text-center">
+                <div class="text-4xl mb-2">${stars || '💪'}</div>
+                <div class="text-3xl font-bold text-navy-500 mb-2">${rScore} / ${allWords.length}</div>
+                <div class="text-sm text-gray-500 mb-1">${rScore >= 24 ? 'Incredible mastery!' : rScore >= 18 ? 'Solid performance!' : 'Keep working at it!'}</div>
+                <div class="text-lg mt-2">${stars}</div>
+              </div>`;
+            if (rScore >= 24) launchConfetti();
+            DATA.quizScores['review_w' + week] = rScore;
+            updateStreak();
+            saveData(DATA);
+          }, 1500);
+        }
+      }
+
+      if (rSubmit) rSubmit.addEventListener('click', submitReview);
+      if (rInput) rInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') submitReview(); });
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // WORD LISTS VIEW
+    // ═══════════════════════════════════════════════════════
+    function renderWordLists(month) {
+      // Active tab
+      document.querySelectorAll('.wl-month-btn').forEach(btn => {
+        const m = parseInt(btn.dataset.month);
+        btn.classList.toggle('bg-sky-400', m === month);
+        btn.classList.toggle('text-white', m === month);
+        btn.classList.toggle('bg-surface-200', m !== month);
+        btn.classList.toggle('text-navy-500', m !== month);
+      });
+
+      const start = (month - 1) * 4;
+      const end = start + 4;
+      const weeks = PROGRAM.weeks.slice(start, end);
+      const contentEl = document.getElementById('wl-content');
+
+      let html = '';
+      weeks.forEach(w => {
+        html += `
+          <div class="bg-white rounded-2xl mb-3 overflow-hidden">
+            <button class="wl-accordion w-full text-left px-5 py-4 flex items-center justify-between cursor-pointer" data-week="${w.week}">
+              <div class="flex items-center gap-3">
+                <span class="${getTierClass(w.tier)} px-2.5 py-1 rounded-full text-xs font-semibold">${getTierEmoji(w.tier)} Week ${w.week}</span>
+                <span class="text-sm text-gray-500">${w.theme}</span>
+              </div>
+              <i data-lucide="chevron-down" class="w-4 h-4 text-gray-400 transition-transform wl-chevron"></i>
+            </button>
+            <div class="accordion-content" id="wl-week-${w.week}">
+              <div class="px-5 pb-5 space-y-3">
+                ${w.sets.map(s => {
+                  const isDone = DATA.completedSets.includes(s.id);
+                  return `
+                    <div>
+                      <div class="flex items-center gap-2 mb-2">
+                        <span class="text-sm font-semibold text-navy-500">${s.label}</span>
+                        ${isDone ? '<span class="text-xs text-green-600 font-medium">✅ Completed</span>' : ''}
+                      </div>
+                      <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                        ${s.words.map(word => `<div class="bg-surface-100 rounded-lg px-3 py-2 text-sm text-center ${isDone ? 'bg-success-100' : ''}">${word}</div>`).join('')}
+                      </div>
+                      <button class="wl-practice-btn mt-2 text-xs text-sky-400 hover:text-sky-500 font-medium cursor-pointer" data-set-id="${s.id}">Practice this set →</button>
+                    </div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>`;
+      });
+      contentEl.innerHTML = html;
+
+      if (typeof lucide !== "undefined" && typeof lucide.createIcons === "function") lucide.createIcons();
+
+      // Accordions
+      contentEl.querySelectorAll('.wl-accordion').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const wk = btn.dataset.week;
+          const content = document.getElementById('wl-week-' + wk);
+          const chevron = btn.querySelector('.wl-chevron');
+          content.classList.toggle('open');
+          if (chevron) chevron.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : '';
+        });
+      });
+
+      // Practice buttons → go to Today with that set
+      contentEl.querySelectorAll('.wl-practice-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const setId = btn.dataset.setId;
+          let targetSet = null;
+          PROGRAM.weeks.forEach(w => w.sets.forEach(s => { if(s.id === setId) targetSet = s; }));
+          if (targetSet) {
+            switchView('today');
+            setTimeout(() => {
+              const contentEl = document.getElementById('today-content');
+              renderMorningSession(contentEl, targetSet);
+            }, 100);
+          }
+        });
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // PROGRESS VIEW
+    // ═══════════════════════════════════════════════════════
+    function renderProgress() {
+      const wordsLearned = getCompletedWordsCount();
+      document.getElementById('prog-words').textContent = wordsLearned;
+      document.getElementById('prog-streak').textContent = DATA.streak;
+      document.getElementById('prog-weeks').textContent = getCompletedWeeks();
+
+      // Monthly breakdown
+      for (let m = 1; m <= 3; m++) {
+        const start = (m-1)*4;
+        const end = start+4;
+        const monthSets = PROGRAM.weeks.slice(start,end).flatMap(w => w.sets.map(s=>s.id));
+        const done = monthSets.filter(id => DATA.completedSets.includes(id)).length;
+        const pct = Math.round((done / monthSets.length) * 100);
+        document.getElementById(`prog-m${m}-pct`).textContent = pct + '%';
+        document.getElementById(`prog-m${m}-bar`).style.width = pct + '%';
+      }
+
+      // Heatmap
+      const heatmap = document.getElementById('prog-heatmap');
+      heatmap.innerHTML = '';
+      for (let w = 1; w <= 12; w++) {
+        let row = `<tr><td class="py-1 font-medium text-gray-500 pr-2">W${w}</td>`;
+        for (let d = 1; d <= 7; d++) {
+          const key = dayKey(w, d);
+          const done = DATA.completedDays.includes(key);
+          // Also check if sets are done for this day
+          const info = getDayInfo(w, d);
+          let cellDone = false;
+          if (info) {
+            if (info.type === 'review') {
+              cellDone = DATA.quizScores['review_w' + w] !== undefined;
+            } else {
+              cellDone = DATA.completedSets.includes(info.morning.set.id);
+            }
+          }
+          const bg = done || cellDone ? 'bg-success-400' : 'bg-surface-200';
+          row += `<td class="p-1"><div class="${bg} rounded w-6 h-6 md:w-8 md:h-8 heatmap-cell mx-auto" title="Week ${w} Day ${d}"></div></td>`;
+        }
+        row += '</tr>';
+        heatmap.innerHTML += row;
+      }
+
+      // Mastered sets
+      const mastered = document.getElementById('prog-mastered');
+      const masteredSets = DATA.completedSets.filter(id => !id.endsWith('_pm'));
+      if (masteredSets.length === 0) {
+        mastered.innerHTML = '<div class="text-sm text-gray-400">No sets mastered yet. Keep studying!</div>';
+      } else {
+        mastered.innerHTML = masteredSets.map(id => `<span class="bg-success-100 text-success-600 px-3 py-1 rounded-full text-xs font-semibold">✅ Set ${id}</span>`).join('');
+      }
+    }
+
+    // ═══════════════════════════════════════════════════════
+    // INITIALIZATION
+    // ═══════════════════════════════════════════════════════
+    function init() {
+      // Date display
+      document.getElementById('top-date').textContent = formatDate(new Date());
+
+      // Setup date default
+      document.getElementById('setup-date').value = new Date().toISOString().split('T')[0];
+
+      // Check if first visit
+      if (!DATA) {
+        document.getElementById('setup-modal').classList.remove('hidden');
+      } else {
+        // Calculate current week/day from start date
+        recalcPosition();
+        renderDashboard();
+      }
+
+      // Setup modal
+      document.getElementById('setup-go').addEventListener('click', () => {
+        const name = document.getElementById('setup-name').value.trim() || 'Learner';
+        const date = document.getElementById('setup-date').value;
+        DATA = defaultData();
+        DATA.userName = name;
+        DATA.programStartDate = date;
+        saveData(DATA);
+        document.getElementById('setup-modal').classList.add('hidden');
+        recalcPosition();
+        renderDashboard();
+      });
+
+      // Nav listeners
+      document.querySelectorAll('[data-view]').forEach(btn => {
+        btn.addEventListener('click', () => switchView(btn.dataset.view));
+      });
+
+      // Word list month tabs
+      document.getElementById('wl-month-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.wl-month-btn');
+        if (btn) renderWordLists(parseInt(btn.dataset.month));
+      });
+
+      // Dashboard start button
+      document.getElementById('dash-start-btn').addEventListener('click', () => switchView('today'));
+
+      // Reset
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.remove('hidden');
+      });
+      document.getElementById('reset-cancel').addEventListener('click', () => {
+        document.getElementById('reset-modal').classList.add('hidden');
+      });
+      document.getElementById('reset-confirm').addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        DATA = defaultData();
+        saveData(DATA);
+        document.getElementById('reset-modal').classList.add('hidden');
+        switchView('dashboard');
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        if (e.target.tagName === 'INPUT') return;
+        if (e.key === 'm' || e.key === 'M') switchView('today');
+        if (e.key === 'a' || e.key === 'A') switchView('today');
+        if (e.key === 'r' || e.key === 'R') switchView('today');
+        if (e.key === 'p' || e.key === 'P') switchView('today');
+      });
+    }
+
+    function recalcPosition() {
+      if (!DATA || !DATA.programStartDate) return;
+      const start = new Date(DATA.programStartDate + 'T00:00:00');
+      const now = new Date();
+      const diffDays = Math.floor((now - start) / 86400000);
+      if (diffDays < 0) {
+        DATA.currentWeek = 1;
+        DATA.currentDay = 1;
+      } else {
+        const totalDay = diffDays + 1; // 1-based
+        DATA.currentWeek = Math.min(12, Math.ceil(totalDay / 7));
+        DATA.currentDay = ((totalDay - 1) % 7) + 1;
+        if (totalDay > 84) {
+          DATA.currentWeek = 12;
+          DATA.currentDay = 7;
+        }
+      }
+      saveData(DATA);
+    }
+
+    // Boot
+    if (typeof lucide !== "undefined" && typeof lucide.createIcons === "function") {
+      lucide.createIcons();
+    }
+    init();
+    </script>
+</body>
+</html>
